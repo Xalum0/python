@@ -3,7 +3,7 @@ import requests
 # URL de la API
 URL_PRODUCTOS = "https://dummyjson.com/products"
 
-def obtener_productos(limite=100, skip=0):
+def obtener_productos(limite=20, skip=100):
     """Consulta DummyJSON y devuelve la lista 'products'.
 
     Propaga RequestException si falla HTTP o la conexión y ValueError si
@@ -85,3 +85,58 @@ def calcular_estadisticas(p):
     }
 
     return res   
+
+def analizar_reviews(producto):
+    lreview = producto.get("reviews", [])
+    num_review = len(lreview)
+    media_reviews = None
+    positivas = 0
+    suma = 0
+
+    if num_review != 0:
+        for p in lreview:
+            suma += p['rating']
+            if p['rating'] >= 4:
+                positivas += 1
+        media_reviews = round( suma / num_review, 2)
+
+    res = {
+        "Numero de reviews": num_review,
+        "media_reviews": media_reviews,
+        "positivas": positivas
+    }
+
+    return res
+
+def generar_alertas(productos, umbral=5):
+    alertas = []
+    for prod in productos:
+        stock = prod["stock"]
+        if prod["stock"] == 0:
+            alerta = {
+                "id_producto": prod['id'] , 
+                "titulo": prod['title'], 
+                "tipo": "AGOTADO", 
+                "mensaje": "Sin unidades"
+            }
+            alertas.append(alerta)
+        elif prod["stock"] <= umbral:
+            alerta = {
+                "id_producto": prod['id'] , 
+                "titulo": prod['title'], 
+                "tipo": "STOCK_BAJO", 
+                "mensaje": f"Escasas unidades, quedan {stock} unidades"
+            }
+            alertas.append(alerta)
+
+        if prod["rating"] < 3:
+            alerta = {
+                "id_producto": prod['id'] , 
+                "titulo": prod['title'], 
+                "tipo": "VALORACION_BAJA", 
+                "mensaje": f"Producto de baja valoración : {prod["rating"]}"
+            }
+            alertas.append(alerta)
+
+        
+    return alertas

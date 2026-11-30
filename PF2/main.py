@@ -18,5 +18,11 @@ lista = f.obtener_productos() # usando la API
 # res = f.filtrar_productos(lista, cat, prec, dis)
 # f.mostrar_productos(res)
 
-stats = f.calcular_estadisticas(lista)
-print(stats)
+# stats = f.calcular_estadisticas(lista)
+# print(stats)
+
+# res = f.analizar_reviews(lista[4])
+# print(res)
+
+res = f.generar_alertas(lista)
+print(res)
